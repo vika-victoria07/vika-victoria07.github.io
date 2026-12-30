@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La préfixation verbale — Quiz interactif</title>
+<style>
+:root{
+  --bleu:#1b2f6e; --bleu2:#12214e; --rouge:#c8102e;
+  --creme:#f6f2ea; --carte:#ffffff; --encre:#20243d;
+  --vert:#2e7d43; --ligne:#ddd6c6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PT Sans",Arial,sans-serif;background:var(--creme);color:var(--encre);
+  min-height:100vh;display:flex;flex-direction:column}
+.tricolor{display:flex;height:8px;flex:none}
+.tricolor span{flex:1}
+.tricolor .b{background:var(--bleu)}
+.tricolor .w{background:#ffffff}
+.tricolor .r{background:var(--rouge)}
+main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:34px 20px 30px}
+header{text-align:center}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--rouge);font-weight:700}
+h1{color:var(--bleu2);font-size:clamp(30px,5vw,44px);line-height:1.12;margin:8px 0 10px}
+.sub{color:#5a5f7a;font-size:17px;max-width:620px;margin:0 auto}
+.screen{display:none;animation:fadeUp .45s ease both}
+.screen.visible{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.intro{margin-top:26px;font-size:18px;font-weight:700;color:var(--bleu2)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:16px}
+.mode{display:flex;gap:16px;align-items:flex-start;text-align:left;
+  background:var(--carte);border:1px solid var(--ligne);border-radius:14px;
+  padding:22px;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  font-family:inherit;font-size:15px;color:var(--encre)}
+.mode:hover{transform:translateY(-3px);border-color:var(--bleu);box-shadow:0 8px 22px rgba(18,33,78,.12)}
+.mode:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.mode .ic{flex:none;width:52px;height:52px}
+.mode strong{display:block;color:var(--bleu2);font-size:19px;margin-bottom:6px}
+.hint{margin-top:18px;font-size:14px;color:#6b6f88}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:700;color:var(--bleu2)}
+.quitter{background:none;border:none;font-family:inherit;font-size:13px;font-weight:700;
+  letter-spacing:.08em;color:var(--rouge);cursor:pointer;text-transform:uppercase;
+  padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.quitter:hover{color:var(--bleu2)}
+.bar{height:6px;background:#e5dfcf;border-radius:3px;margin:12px 0 18px;overflow:hidden}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--bleu),var(--rouge));
+  border-radius:3px;transition:width .4s ease}
+.card{background:var(--carte);border:1px solid var(--ligne);border-radius:16px;
+  padding:28px;box-shadow:0 6px 18px rgba(18,33,78,.06);animation:fadeUp .4s ease both}
+#question{color:var(--bleu2);font-size:clamp(19px,2.6vw,24px);line-height:1.3;margin-bottom:18px}
+#options{display:grid;gap:10px}
+.opt{text-align:left;padding:14px 16px;border:1.5px solid var(--ligne);border-radius:10px;
+  background:#fbf9f4;font-family:inherit;font-size:16.5px;color:var(--encre);cursor:pointer;
+  transition:border-color .15s ease,background .15s ease}
+.opt:hover:not(:disabled){border-color:var(--bleu);background:#f1f3fa}
+.opt:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--vert);background:#eef7ee;font-weight:700}
+.opt.ko{border-color:var(--rouge);background:#fdeef0}
+.optvf{text-align:center;font-weight:700;font-size:18px}
+.feedback{display:none;margin-top:16px;padding:14px 16px;border-radius:10px;font-size:15.5px}
+.feedback.show{display:block}
+.feedback.good{background:#eef7ee;border:1px solid #bfe0c4}
+.feedback.bad{background:#fdeef0;border:1px solid #f2c3c9}
+#verdict{font-weight:700;margin-bottom:4px}
+#explain{color:#444a63;line-height:1.45}
+#next{display:none;margin-top:18px;background:var(--bleu2);color:#fff;border:none;
+  border-radius:10px;padding:12px 24px;font-family:inherit;font-size:16px;font-weight:700;
+  cursor:pointer;transition:background .2s ease}
+#next:hover{background:var(--bleu)}
+#next:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+#result .card{text-align:center;padding:40px 28px}
+#resTitle{color:var(--bleu2);font-size:30px;margin-bottom:6px}
+#resScore{font-size:22px;font-weight:700;color:var(--rouge);margin-bottom:10px}
+#resMsg{color:#5a5f7a;font-size:16.5px}
+.res-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.res-actions button{border-radius:10px;padding:12px 24px;font-family:inherit;font-size:16px;
+  font-weight:700;cursor:pointer;transition:background .2s ease}
+#again{background:var(--rouge);color:#fff;border:none}
+#again:hover{background:#a30d25}
+#menu2{background:transparent;color:var(--bleu2);border:1.5px solid var(--bleu)}
+#menu2:hover{background:#f1f3fa}
+footer{text-align:center;font-size:13px;color:#8a8da0;padding:14px 20px}
+</style>
+</head>
+<body>
+<div class="tricolor"><span class="b"></span><span class="w"></span><span class="r"></span></div>
+<main>
+  <header>
+    <p class="kicker">Exposé de lexicologie française</p>
+    <h1>La préfixation verbale</h1>
+    <p class="sub">Les préfixes français formant des verbes — entraînement interactif pour la salle</p>
+  </header>
+
+  <section id="menu" class="screen visible">
+    <p class="intro">Choisissez un mode de jeu :</p>
+    <div class="modes">
+      <button class="mode" data-mode="qcm">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#1b2f6e"/><text x="24" y="32" font-size="24" fill="#ffffff" text-anchor="middle" font-family="PT Sans, Arial" font-weight="bold">?</text></svg>
+        <span><strong>Quiz QCM</strong>10 questions à choix multiple. Une seule bonne réponse — chaque bonne réponse rapporte un point, chaque réponse est expliquée.</span>
+      </button>
+      <button class="mode" data-mode="vf">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#2e7d43"/><path d="M10.5 16l3.5 3.5 7-7.5" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="32" r="12" fill="#c8102e"/><path d="M28.5 27.5l9 9m0-9l-9 9" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></svg>
+        <span><strong>Vrai ou Faux</strong>8 affirmations rapides. Idéal pour demander l'avis de la salle avant de révéler la réponse.</span>
+      </button>
+    </div>
+    <p class="hint">Les questions et les réponses sont tirées de l'exposé « La dérivation affixale : la préfixation ».</p>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="quiz-top">
+      <button class="quitter" id="quit">&larr; Menu</button>
+      <span id="qcount"></span>
+      <span id="score"></span>
+    </div>
+    <div class="bar"><div id="barfill"></div></div>
+    <div id="card" class="card">
+      <h2 id="question"></h2>
+      <div id="options"></div>
+      <div id="feedback" class="feedback">
+        <p id="verdict"></p>
+        <p id="explain"></p>
+      </div>
+      <button id="next"></button>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="card">
+      <h2 id="resTitle"></h2>
+      <p id="resScore"></p>
+      <p id="resMsg"></p>
+      <div class="res-actions">
+        <button id="again">Rejouer</button>
+        <button id="menu2">Changer de mode</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="tricolor"><span class="b"></span><span class="w"></span><span class="r"></span></div>
+<footer>D'après l'exposé « La dérivation affixale : la préfixation — les préfixes français formant des verbes »</footer>
+
+<script>
+const QCM=[
+ {q:"Comment définit-on la préfixation ?",
+  o:["Un procédé qui consiste à antéposer un préfixe à un mot-base déjà existant",
+     "Un procédé qui consiste à placer un affixe après la base",
+     "Un procédé qui consiste à supprimer un affixe du mot-base"],
+  c:0,e:"La préfixation antépose un préfixe : faire → refaire, venir → revenir. Le placement après la base, c'est la suffixation."},
+ {q:"D'où provient la majorité des préfixes verbaux du français ?",
+  o:["Des prépositions et des adverbes latins (re-, dé-, sur-, pré-, trans-)",
+     "Des prépositions grecques (anti-, hyper-)",
+     "Du vieux francique"],
+  c:0,e:"La majorité vient du latin ; quelques éléments d'origine grecque (anti-, hyper-) s'ajoutent dans le lexique moderne."},
+ {q:"Quand un préfixe s'ajoute à un verbe, le dérivé…",
+  o:["reste un verbe : c'est la dérivation endocentrique",
+     "change toujours de catégorie grammaticale",
+     "devient un nom ou un adjectif"],
+  c:0,e:"Courir → parcourir, lire → relire : le préfixe modifie le sens sans changer la classe syntaxique."},
+ {q:"Courir → parcourir, voler → survoler : que devient la valence du verbe ?",
+  o:["Un verbe intransitif devient transitif direct",
+     "Un verbe transitif devient intransitif",
+     "La valence ne change jamais"],
+  c:0,e:"Parcourir un pays, survoler une ville : le préfixe peut modifier la construction syntaxique sans changer la catégorie."},
+ {q:"Quel sens exprime le préfixe re- / ré- / r- ?",
+  o:["La répétition d'une action ou le retour à un état antérieur",
+     "L'annulation d'une action",
+     "L'excès ou l'insuffisance"],
+  c:0,e:"Redire, réécrire, rouvrir (répétition) ; revenir, remettre, rembourser (retour). C'est le préfixe verbal le plus productif du français contemporain."},
+ {q:"Défaire, décoller, déshabiller illustrent quel préfixe ?",
+  o:["dé- / dés- : l'annulation, le contraire ou la séparation",
+     "mé- / més- : l'erreur et la négation",
+     "trans- : le passage à travers"],
+  c:0,e:"Faire → défaire, habiller → déshabiller, coller → décoller, charger → décharger."},
+ {q:"Méconnaître, mésestimer, mésentendre : quelle valeur porte mé- / més- ?",
+  o:["L'erreur, la négation ou une valeur péjorative",
+     "La répétition de l'action",
+     "La position au-dessus"],
+  c:0,e:"Connaître → méconnaître, estimer → mésestimer, entendre → malentendre / mésentendre."},
+ {q:"Prévoir, prédire, postdater : que font pré- et post- ?",
+  o:["Ils situent l'action dans le temps : antériorité et postériorité",
+     "Ils expriment la réciprocité entre sujets",
+     "Ils marquent l'achèvement de l'action"],
+  c:0,e:"Pré- indique l'antériorité, post- la postériorité : préchauffer, postdater, postsynchroniser."},
+ {q:"Achever, parfaire, endormir, emporter : à quelle famille ces verbes appartiennent-ils ?",
+  o:["Les préfixes d'intensité et d'achèvement",
+     "Les préfixes spatiaux et temporels",
+     "Les préfixes de négation"],
+  c:0,e:"A-, ac-, ap-, en-, em-, par- renforcent l'action ou indiquent qu'elle est menée jusqu'à son terme."},
+ {q:"Riche → enrichir, terre → atterrir : comment appelle-t-on ce procédé ?",
+  o:["La dérivation parasynthétique",
+     "La dérivation endocentrique",
+     "La composition"]
+  ,c:0,e:"Un préfixe et une désinence verbale (-er, -ir) s'ajoutent simultanément à une base nominale ou adjectivale, sans mot intermédiaire : les formes courager ou richir n'existent pas seules."}
+];
+const VF=[
+ {q:"La préfixation modifie la catégorie grammaticale du mot-base.",
+  c:false,e:"Faux : la préfixation est une dérivation endocentrique. Lire → relire reste un verbe ; seul le sens change."},
+ {q:"re- est le préfixe verbal le plus productif du français contemporain.",
+  c:true,e:"Vrai : il exprime la répétition (redire, réécrire) et le retour à un état antérieur (revenir, rembourser)."},
+ {q:"dis- exprime la séparation, la dispersion ou l'opposition.",
+  c:true,e:"Vrai : joindre → disjoindre, paraître → disparaître."},
+ {q:"entre- sert uniquement à exprimer la réciprocité.",
+  c:false,e:"Faux : il indique aussi une action accomplie à moitié — entrevoir, entrouvrir — en plus de la réciprocité (s'entraider)."},
+ {q:"Dans déshériter, la forme dés- résulte de l'élision.",
+  c:true,e:"Vrai : devant une voyelle ou un h muet, re- devient r- (rouvrir, rhabiller) et dé- devient dés- (désarmer, déshériter)."},
+ {q:"en- devient em- devant les consonnes b, p et m.",
+  c:true,e:"Vrai : c'est l'assimilation consonantique — emballer, emporter, emmener (de même, in- devient im- dans importer)."},
+ {q:"Les formes courager et richir existent comme mots indépendants.",
+  c:false,e:"Faux : elles n'existent pas seules. Seule la forme parasynthétique encourager, enrichir est possible."},
+ {q:"sur- exprime seulement la position verticale au-dessus.",
+  c:false,e:"Faux : sur- marque aussi l'excès — surestimer — par opposition à sous- (sous-estimer, sous-louer)."}
+];
+const menu=document.getElementById('menu'),quiz=document.getElementById('quiz'),
+      result=document.getElementById('result'),card=document.getElementById('card'),
+      qcount=document.getElementById('qcount'),scoreEl=document.getElementById('score'),
+      barfill=document.getElementById('barfill'),question=document.getElementById('question'),
+      options=document.getElementById('options'),feedback=document.getElementById('feedback'),
+      verdict=document.getElementById('verdict'),explain=document.getElementById('explain'),
+      next=document.getElementById('next');
+let mode=null,items=[],i=0,score=0,answered=false;
+function show(id){
+  for(const s of document.querySelectorAll('.screen'))s.classList.remove('visible');
+  document.getElementById(id).classList.add('visible');
+}
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a;}
+function start(m){
+  mode=m;
+  items=shuffle(mode==='qcm'?QCM.slice():VF.slice());
+  i=0;score=0;
+  show('quiz');render();
+}
+function render(){
+  answered=false;
+  const it=items[i];
+  qcount.textContent="Question "+(i+1)+" / "+items.length;
+  scoreEl.textContent="Score : "+score;
+  barfill.style.width=(i/items.length*100)+"%";
+  question.textContent=it.q;
+  options.textContent='';
+  const pairs=[];
+  if(mode==='qcm'){
+    shuffle(it.o.map((_,k)=>k)).forEach(k=>pairs.push([it.o[k],k===it.c]));
+  }else{
+    pairs.push(["Vrai",it.c===true],["Faux",it.c===false]);
+  }
+  for(const p of pairs){
+    const b=document.createElement('button');
+    b.className=mode==='vf'?'opt optvf':'opt';
+    b.textContent=p[0];
+    b.dataset.c=p[1]?'1':'0';
+    b.addEventListener('click',()=>answer(b));
+    options.appendChild(b);
+  }
+  feedback.classList.remove('show','good','bad');
+  next.style.display='none';
+  card.style.animation='none';void card.offsetHeight;card.style.animation='';
+}
+function answer(b){
+  if(answered)return;answered=true;
+  const good=b.dataset.c==='1';
+  if(good)score++;
+  for(const x of options.children){x.disabled=true;if(x.dataset.c==='1')x.classList.add('ok');}
+  if(!good)b.classList.add('ko');
+  verdict.textContent=good?"Bonne réponse !":"Raté…";
+  verdict.style.color=good?"var(--vert)":"var(--rouge)";
+  explain.textContent=items[i].e;
+  feedback.classList.add('show',good?'good':'bad');
+  scoreEl.textContent="Score : "+score;
+  barfill.style.width=((i+1)/items.length*100)+"%";
+  next.style.display='inline-block';
+  next.textContent=(i===items.length-1)?"Voir le résultat":"Question suivante";
+}
+function res(){
+  const pct=Math.round(score/items.length*100);
+  resTitle.textContent=pct>=90?"Excellent !":pct>=70?"Très bien !":pct>=50?"Pas mal !":"À revoir !";
+  resScore.textContent="Score final : "+score+" / "+items.length+" ("+pct+" %)";
+  resMsg.textContent=pct>=90?"Vous maîtrisez la préfixation verbale sur le bout des doigts."
+    :pct>=70?"Quelques révisions sur les familles de préfixes, et ce sera parfait."
+    :pct>=50?"Relisez les quatre familles sémantiques et la partie parasynthétique."
+    :"C'est l'occasion de revoir l'exposé — puis on rejoue !";
+  show('result');
+}
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>start(b.dataset.mode)));
+next.addEventListener('click',()=>{if(i<items.length-1){i++;render();}else{res();}});
+document.getElementById('quit').addEventListener('click',()=>show('menu'));
+document.getElementById('again').addEventListener('click',()=>start(mode));
+document.getElementById('menu2').addEventListener('click',()=>show('menu'));
+</script>
+</body>
+</html>
