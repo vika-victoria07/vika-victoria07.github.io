@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — La préfixation nominale</title>
+<style>
+  :root{
+    --bleu:#12275e; --bleu2:#1e3a8a; --rouge:#d8342f; --rouge2:#b02520;
+    --creme:#faf5ec; --blanc:#ffffff; --encre:#2b2b2b; --vert:#2e7d4f; --gris:#6b7280;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"PT Sans", Arial, sans-serif; background:var(--creme); color:var(--encre);
+    min-height:100vh; line-height:1.5;
+  }
+  .tricolore{height:8px; background:linear-gradient(90deg,var(--bleu) 33.3%,var(--blanc) 33.3%,var(--blanc) 66.6%,var(--rouge) 66.6%);}
+  .wrap{max-width:780px; margin:0 auto; padding:28px 20px 60px;}
+  .card{
+    background:var(--blanc); border:1px solid #e5ddcc; border-radius:14px;
+    padding:28px 30px; box-shadow:0 2px 10px rgba(18,39,94,.07);
+  }
+  h1{font-size:30px; color:var(--bleu); line-height:1.25; margin-bottom:6px;}
+  .sous{color:var(--gris); font-size:17px; margin-bottom:22px;}
+  .badge{display:inline-block; background:var(--bleu); color:var(--blanc); font-size:12px;
+    letter-spacing:.14em; text-transform:uppercase; padding:5px 12px; border-radius:999px; margin-bottom:16px;}
+  .modes{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:560px){ .modes{grid-template-columns:1fr;} }
+  .mode{
+    text-align:left; background:var(--blanc); border:2px solid #e5ddcc; border-radius:14px;
+    padding:20px; cursor:pointer; font-family:inherit; font-size:16px; color:var(--encre);
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .mode:hover,.mode:focus-visible{border-color:var(--bleu); transform:translateY(-3px);
+    box-shadow:0 6px 16px rgba(18,39,94,.12); outline:none;}
+  .mode h2{font-size:19px; color:var(--bleu); margin:10px 0 6px;}
+  .mode p{font-size:14px; color:var(--gris);}
+  .mode .ic{width:44px; height:44px; border-radius:10px; display:flex; align-items:center;
+    justify-content:center; color:var(--blanc);}
+  .ic.qcm{background:var(--bleu);} .ic.vf{background:var(--rouge);}
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap;}
+  .topbar .t{font-weight:bold; color:var(--bleu); font-size:15px; letter-spacing:.04em; text-transform:uppercase;}
+  .btn-ghost{
+    background:transparent; border:1.5px solid var(--bleu); color:var(--bleu); border-radius:10px;
+    padding:8px 14px; font-family:inherit; font-size:14px; cursor:pointer; transition:background .15s ease,color .15s ease;
+  }
+  .btn-ghost:hover{background:var(--bleu); color:var(--blanc);}
+  .barre{height:8px; background:#ece5d5; border-radius:999px; overflow:hidden; margin-bottom:20px;}
+  .barre i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--bleu),var(--rouge));
+    border-radius:999px; transition:width .35s ease;}
+  .num{color:var(--gris); font-size:13px; margin-bottom:8px;}
+  .question{font-size:21px; color:var(--bleu); font-weight:bold; margin-bottom:18px; line-height:1.35;}
+  .reps{display:grid; gap:10px;}
+  .rep{
+    text-align:left; font-family:inherit; font-size:16.5px; padding:13px 16px; border-radius:10px;
+    border:2px solid #e5ddcc; background:var(--blanc); cursor:pointer; color:var(--encre);
+    display:flex; align-items:center; gap:12px;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .rep:hover:not(:disabled),.rep:focus-visible:not(:disabled){border-color:var(--bleu); background:#f4f7fd; outline:none; transform:translateX(3px);}
+  .rep .lettre{
+    flex:0 0 30px; width:30px; height:30px; border-radius:50%; background:var(--bleu); color:var(--blanc);
+    display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:bold;
+  }
+  .rep.bonne{border-color:var(--vert); background:#e9f5ee;}
+  .rep.bonne .lettre{background:var(--vert);}
+  .rep.faute{border-color:var(--rouge); background:#fdecec;}
+  .rep.faute .lettre{background:var(--rouge);}
+  .rep:disabled{cursor:default;}
+  .explication{
+    margin-top:16px; padding:14px 16px; border-radius:10px; font-size:15.5px; display:none;
+    border-left:5px solid var(--bleu); background:#f4f7fd;
+  }
+  .explication.ok{border-left-color:var(--vert); background:#e9f5ee;}
+  .explication.ko{border-left-color:var(--rouge); background:#fdecec;}
+  .explication b{color:var(--bleu);}
+  .suite{
+    margin-top:16px; background:var(--rouge); color:var(--blanc); border:none; border-radius:10px;
+    padding:12px 22px; font-family:inherit; font-size:16px; font-weight:bold; cursor:pointer; display:none;
+    transition:background .15s ease;
+  }
+  .suite:hover{background:var(--rouge2);}
+  .fin{text-align:center; padding:14px 0 4px;}
+  .fin .rond{
+    width:96px; height:96px; margin:0 auto 14px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; color:var(--blanc); font-size:26px; font-weight:bold;
+  }
+  .fin .rond.haut{background:var(--vert);} .fin .rond.moyen{background:var(--bleu);} .fin .rond.bas{background:var(--rouge);}
+  .fin h2{color:var(--bleu); font-size:26px; margin-bottom:6px;}
+  .fin .score{font-size:18px; color:var(--gris); margin-bottom:22px;}
+  .fin .btns{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .fin button{background:var(--bleu); color:var(--blanc); border:none; border-radius:10px; padding:12px 22px;
+    font-family:inherit; font-size:15.5px; cursor:pointer; transition:transform .12s ease, background .15s ease;}
+  .fin button.alt{background:var(--rouge);}
+  .fin button:hover{transform:translateY(-2px);}
+  .note{margin-top:26px; font-size:13px; color:var(--gris); text-align:center;}
+  .appareil{opacity:1; transform:none; transition:opacity .4s ease, transform .4s ease;}
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+</head>
+<body>
+<div class="tricolore"></div>
+<div class="wrap">
+  <div id="ecran-menu" class="appareil">
+    <div class="card">
+      <span class="badge">Lexicologie française</span>
+      <h1>La préfixation nominale</h1>
+      <p class="sous">Les préfixes français formant des substantifs — quiz interactif</p>
+      <div class="modes">
+        <button class="mode" id="btn-qcm">
+          <span class="ic qcm"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <h2>Quiz QCM</h2>
+          <p>10 questions à choix multiples : définition, genre, familles de préfixes, étymologie et formations déverbales.</p>
+        </button>
+        <button class="mode" id="btn-vf">
+          <span class="ic vf"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></span>
+          <h2>Vrai ou Faux</h2>
+          <p>8 affirmations sur les propriétés grammaticales et les préfixes. L'auditoire vote, puis on tranche ensemble.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ecran-quiz" class="appareil" style="display:none;">
+    <div class="topbar">
+      <span class="t" id="titre-mode">Quiz QCM</span>
+      <button class="btn-ghost" id="btn-menu">&larr; Menu</button>
+    </div>
+    <div class="barre"><i id="barre-fill"></i></div>
+    <div class="card">
+      <div class="num" id="num"></div>
+      <div class="question" id="question"></div>
+      <div class="reps" id="reps"></div>
+      <div class="explication" id="explication"></div>
+      <button class="suite" id="btn-suite">Question suivante &rarr;</button>
+    </div>
+  </div>
+  <p class="note">Exposé de lexicologie — les préfixes nominaux en français</p>
+</div>
+<script>
+(function(){
+  var QCM = [
+    {q:"Comment définit-on la préfixation nominale ?",
+     r:["Elle consiste à antéposer un préfixe à un mot-base déjà existant",
+        "Elle consiste à postposer un affixe au mot-base",
+        "Elle consiste à emprunter un mot directement au grec ancien"],
+     e:"Contrairement à la suffixation, la préfixation place un morphème lié devant le mot-base : ordre → désordre, titre → sous-titre, histoire → préhistoire."},
+    {q:"Un préfixe ajouté à un nom forme…",
+     r:["toujours un nouveau nom : c'est la dérivation endocentrique",
+        "un adjectif dans la plupart des cas",
+        "tantôt un nom, tantôt un verbe"],
+     e:"Le préfixe joue un rôle purement sémantique : chance → malchance, directeur → sous-directeur. La catégorie grammaticale se conserve."},
+    {q:"Que devient le genre grammatical dans la dérivation préfixale nominale ?",
+     r:["Le substantif dérivé conserve le genre du mot de base",
+        "Le substantif dérivé prend toujours le masculin",
+        "Le genre change selon le préfixe utilisé"],
+     e:"le bonheur → le malheur, la sécurité → l'insécurité. Exceptions rares : l'après-midi (m. ou f.) ou le sans-abri."},
+    {q:"justice → injustice, patience → impatience, symétrie → asymétrie : quel sens ?",
+     r:["La négation ou l'absence d'une qualité (in-/im-/il-/ir-, a-/an-)",
+        "La répétition de l'action (re-)",
+        "La localisation dans l'espace (sous-, sur-)"],
+     e:"Ces préfixes expriment la négation ou l'absence : illégalité, irresponsabilité, analphabétisme."},
+    {q:"entente → mésentente, aventure → mésaventure : que traduit mé-/més- ?",
+     r:["L'inversion, le manque ou une valeur péjorative",
+        "L'excès et la supériorité",
+        "L'antériorité dans le temps"],
+     e:"Comme dés- dans déséquilibre et désavantage, mé-/més- marque l'inversion ou un jugement défavorable."},
+    {q:"corps → anticorps, attaque → contre-attaque, poison → contrepoison : ces préfixes marquent…",
+     r:["l'opposition, la lutte ou la réaction",
+        "la quantité et le nombre",
+        "la hiérarchie et la fonction"],
+     e:"anti- et contre- expriment l'opposition ; non- (non-fumeur, non-lieu) exprime le refus ou l'absence."},
+    {q:"préhistoire, avant-première, ex-président : ces préfixes situent le référent…",
+     r:["avant un moment donné (antériorité)",
+        "après un moment donné (postériorité)",
+        "dans un rapport de quantité"],
+     e:"La postériorité s'exprime par post- et après- : postface, après-guerre, après-demain."},
+    {q:"hypermarché, superpuissance, ultrasons, archiduc, surpopulation : quelle famille ?",
+     r:["Les préfixes d'excès et de supériorité",
+        "Les préfixes d'insuffisance et de petitesse",
+        "Les préfixes de hiérarchie"],
+     e:"La famille inverse — hypo-, micro-, mini-, sous- — exprime la réduction : hypothermie, microclimat, sous-alimentation."},
+    {q:"Quelle est la différence entre préfixes populaires et préfixes savants ?",
+     r:["Les populaires viennent du latin parlé et ont évolué phonétiquement ; les savants sont empruntés au latin écrit ou au grec",
+        "Les populaires servent uniquement à la médecine ; les savants au langage quotidien",
+        "Il n'y a aucune différence, ce sont deux termes synonymes"],
+     e:"Populaires : contre-, sur-, sous-, mal-, avant-. Savants : anti-, hyper-, intra-, néo-, pseudo-, dominants dans les sciences et les techniques."},
+    {q:"relire → relecture, décoller → décollage : de quel procédé s'agit-il ?",
+     r:["La nominalisation d'un verbe déjà préfixé",
+        "La dérivation parasynthétique pure",
+        "La composition savante"],
+     e:"Le nom est dérivé d'un verbe préfixé. La parasynthèse, plus rare, encadre la base : en- + câble + -ure → encablure, sous- + marin + -ier → sous-marinier."}
+  ];
+  var VF = [
+    {q:"La préfixation nominale conserve la catégorie grammaticale du mot-base.",
+     v:true, e:"Dérivation endocentrique : un nom reste un nom (directeur → sous-directeur)."},
+    {q:"Le substantif dérivé change toujours de genre grammatical.",
+     v:false, e:"Le genre se maintient dans la quasi-totalité des cas : la sécurité → l'insécurité. Exceptions rares : l'après-midi, le sans-abri."},
+    {q:"Le préfixe in- peut prendre les formes im-, il- et ir-.",
+     v:true, e:"impatience, illégalité, irresponsabilité — ainsi que la variante a-/an- : asymétrie, analphabétisme."},
+    {q:"Les préfixes mé-/més- expriment l'excès et la supériorité.",
+     v:false, e:"Ils traduisent l'inversion, le manque ou une valeur péjorative : mésentente, mésaventure. L'excès, c'est hyper-, super-, ultra-, archi-, sur-."},
+    {q:"ex-président et avant-goût situent le référent avant un moment donné.",
+     v:true, e:"C'est la famille de l'antériorité : pré-, avant-, ex-. La postériorité : post-, après-."},
+    {q:"Les préfixes savants dominent dans le vocabulaire scientifique et technique.",
+     v:true, e:"anti-, hyper-, intra-, néo-, pseudo- viennent du latin écrit ou du grec ancien."},
+    {q:"sous-marinier est formé par simple préfixation.",
+     v:false, e:"C'est une dérivation parasynthétique : la base est encadrée par un préfixe et un suffixe (sous- + marin + -ier)."},
+    {q:"Le préfixe non- est très productif et s'écrit souvent avec un trait d'union.",
+     v:true, e:"non-fumeur, non-lieu, non-sens — il exprime le refus ou l'absence."}
+  ];
+  var L = "ABC";
+  var mode=null, ordre=[], i=-1, score=0, verrouille=false;
+  var $ = function(id){ return document.getElementById(id); };
+  function melange(a){ a=a.slice(); for(var j=a.length-1;j>0;j--){ var k=Math.floor(Math.random()*(j+1)); var t=a[j]; a[j]=a[k]; a[k]=t; } return a; }
+  function ecran(id){ $("ecran-menu").style.display = id==="menu" ? "" : "none";
+                        $("ecran-quiz").style.display = id==="quiz" ? "" : "none"; }
+  function demarrer(m){
+    mode=m; ordre=melange(m==="qcm"?QCM:VF); i=-1; score=0; ecran("quiz");
+    $("titre-mode").textContent = m==="qcm" ? "Quiz QCM — La préfixation nominale" : "Vrai ou Faux — La préfixation nominale";
+    suivant();
+  }
+  function suivant(){
+    verrouille=false; i++;
+    $("explication").className="explication"; $("explication").style.display="none";
+    $("btn-suite").style.display="none";
+    if(i>=ordre.length){ fin(); return; }
+    var item=ordre[i], total=ordre.length;
+    $("barre-fill").style.width = (i/total*100)+"%";
+    $("num").textContent = "Question "+(i+1)+" / "+total+" — score : "+score;
+    if(mode==="qcm"){
+      var reps=melange(item.r.map(function(t,k){return {t:t,bonne:k===0};}));
+      $("question").textContent=item.q;
+      var cont=$("reps"); cont.innerHTML="";
+      reps.forEach(function(rp,k){
+        var b=document.createElement("button"); b.className="rep";
+        var sp=document.createElement("span"); sp.className="lettre"; sp.textContent=L[k];
+        var txt=document.createElement("span"); txt.textContent=rp.t;
+        b.appendChild(sp); b.appendChild(txt);
+        b.addEventListener("click",function(){ repondre(rp.bonne,b); });
+        cont.appendChild(b);
+      });
+    } else {
+      $("question").textContent=item.q;
+      var cont2=$("reps"); cont2.innerHTML="";
+      [["Vrai",true],["Faux",false]].forEach(function(p,k){
+        var b=document.createElement("button"); b.className="rep";
+        var sp=document.createElement("span"); sp.className="lettre"; sp.textContent=L[k];
+        var txt=document.createElement("span"); txt.textContent=p[0];
+        b.appendChild(sp); b.appendChild(txt);
+        b.addEventListener("click",function(){ repondre(p[1],b); });
+        cont2.appendChild(b);
+      });
+    }
+  }
+  function repondre(valeur, bouton){
+    if(verrouille) return; verrouille=true;
+    var item=ordre[i], bonne = (mode==="qcm") ? (valeur===true) : (valeur===item.v);
+    if(bonne) score++;
+    var boutons=document.querySelectorAll("#reps .rep");
+    boutons.forEach(function(b){
+      b.disabled=true;
+      if(mode==="qcm"){ b.classList.toggle("bonne", b.textContent===item.r[0]); }
+    });
+    if(mode==="qcm" && !bonne){ bouton.classList.add("faute"); }
+    if(mode==="vf"){ boutons.forEach(function(b,k){ if(b.textContent===(item.v?"Vrai":"Faux")) b.classList.add("bonne"); }); if(!bonne) bouton.classList.add("faute"); }
+    var ex=$("explication");
+    ex.innerHTML = "<b>"+(bonne?"Bonne réponse ! ":"Réponse incorrecte. ")+"</b>";
+    var span=document.createElement("span"); span.textContent=item.e;
+    ex.appendChild(span);
+    ex.classList.add(bonne?"ok":"ko");
+    ex.style.display="block";
+    $("btn-suite").style.display="inline-block";
+    $("btn-suite").textContent = (i===ordre.length-1) ? "Voir le résultat →" : "Question suivante →";
+    $("num").textContent = "Question "+(i+1)+" / "+ordre.length+" — score : "+score;
+  }
+  function fin(){
+    $("barre-fill").style.width="100%";
+    var n=ordre.length, pct=score/n, msg, cls;
+    if(pct>=0.8){ msg="Excellent ! Vous maîtrisez la préfixation nominale."; cls="haut"; }
+    else if(pct>=0.5){ msg="Très bien ! Encore quelques nuances à revoir."; cls="moyen"; }
+    else { msg="Pas grave — relisez les familles de préfixes et réessayez."; cls="bas"; }
+    $("question").textContent="";
+    $("reps").innerHTML="";
+    $("explication").style.display="none";
+    $("btn-suite").style.display="none";
+    $("num").textContent="Quiz terminé";
+    var d=document.createElement("div"); d.className="fin";
+    var rond=document.createElement("div"); rond.className="rond "+cls; rond.textContent=score+" / "+n;
+    var h=document.createElement("h2"); h.textContent=msg;
+    var sc=document.createElement("div"); sc.className="score"; sc.textContent="Votre score : "+score+" sur "+n;
+    var btns=document.createElement("div"); btns.className="btns";
+    var b1=document.createElement("button"); b1.textContent="Rejouer"; b1.addEventListener("click",function(){ demarrer(mode); });
+    var b2=document.createElement("button"); b2.className="alt"; b2.textContent="Changer de mode"; b2.addEventListener("click",function(){ ecran("menu"); });
+    btns.appendChild(b1); btns.appendChild(b2);
+    d.appendChild(rond); d.appendChild(h); d.appendChild(sc); d.appendChild(btns);
+    $("reps").appendChild(d);
+  }
+  $("btn-qcm").addEventListener("click",function(){ demarrer("qcm"); });
+  $("btn-vf").addEventListener("click",function(){ demarrer("vf"); });
+  $("btn-menu").addEventListener("click",function(){ ecran("menu"); });
+  $("btn-suite").addEventListener("click",suivant);
+})();
+</script>
+</body>
+</html>
